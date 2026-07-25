@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { WebsocketService } from '../../services/websocket'; // Importamos tu servicio
 import { Subscription } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
 
 interface Mensaje {
   texto: string;
@@ -18,6 +19,7 @@ interface Mensaje {
   styleUrls: ['./chat.css']
 })
 export class ChatComponent implements OnInit, OnDestroy {
+  salaId: string = 'sala1'; // Puedes cambiar esto según tu lógica
   nuevoMensaje: string = '';
   listaMensajes: Mensaje[] = [
     { texto: '¡Bienvenido a MunninChat!', esMio: false }
@@ -26,9 +28,14 @@ export class ChatComponent implements OnInit, OnDestroy {
   private socketSubscription!: Subscription;
 
   // Inyectamos el servicio en el constructor
-  constructor(private wsService: WebsocketService) {}
+  constructor(private wsService: WebsocketService, private route: ActivatedRoute) {}
 
   ngOnInit(): void {
+
+    const id = this.route.snapshot.paramMap.get('SalaId'); 
+    if (id) {
+      this.salaId = id;
+    }
     // Cuando la pantalla se carga, nos conectamos automáticamente al servidor
     this.socketSubscription = this.wsService.conectar().subscribe({
       next: (mensajeRecibido) => {

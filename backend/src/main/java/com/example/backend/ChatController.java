@@ -1,20 +1,25 @@
 package com.example.backend;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
-import org.springframework.messaging.handler.annotation.SendTo;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 
 @Controller
 public class ChatController {
 
-    @MessageMapping("/enviar/{salaId}")       // el cliente publica a /app/chat.send
-    @SendTo("/topic/sala{salaId}")          // se retransmite a los suscriptos a /topic/messages
-    public Mensaje reenviarMensaje(
-        @DestinationVariable("salaId") String salaId,
-        Mensaje mensaje){
+    @Autowired
+    private SimpMessagingTemplate messagingTemplate;
 
-            return mensaje;
-        }
-    
+    @MessageMapping("/enviar/{salaId}")
+    public void recibirYReenviar(
+            @DestinationVariable("salaId") String salaId, 
+            Mensaje mensaje) {
+        
+        System.out.println("📩 Mensaje recibido para la sala [" + salaId + "]: " + mensaje.getTexto());
+
+        // Enviamos manualmente al topic de la sala específica
+        messagingTemplate.convertAndSend("/topic/sala/" + salaId, mensaje);
+    }
 }

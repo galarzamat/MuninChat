@@ -1,51 +1,61 @@
 import { Injectable } from '@angular/core';
-import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
-import { Observable } from 'rxjs';
+import { Client, IMessage } from '@stomp/stompjs';
+import { Observable, Subject } from 'rxjs';
 
+export interface Mensaje {
+  remitente: string;
+  texto: string;
+}
 
 @Injectable({
-  providedIn: 'root' // Esto hace que el servicio sea accesible desde cualquier componente
+  providedIn: 'root'
 })
 export class WebsocketService {
-  private socket$!: WebSocketSubject<any>;
-  private readonly URL_BACKEND = 'ws://localhost:8080/chat-room'; // La IP local de tu compañero cuando levante Spring Boot
+  private client!: Client;
+  private messageSubject = new Subject<Mensaje>();
 
   constructor() {}
 
-  /**
-   * Conecta al WebSocket del servidor
-   */
-  conectar(): Observable<any> {
-    if (!this.socket$ || this.socket$.closed) {
-      this.socket$ = webSocket({
-        url: this.URL_BACKEND,
-        // Al usar STOMP en Spring Boot, a veces se requieren configuraciones extra, 
-        // pero con esta base RxJS ya dejamos el canal abierto.
+  conectar(salaId: string): Observable<Mensaje> {
+    this.client = new Client({
+      brokerURL: 'ws://localhost:8080/chat-room',
+      reconnectDelay: 5000,
+      debug: (str) => console.log('STOMP: ' + str)
+    });
+
+    this.client.onConnect = () => {
+      console.log('✅ Conectado exitosamente al Broker STOMP');
+
+      // Suscripción al canal dinámico de la sala
+      this.client.subscribe(`/topic/sala/${salaId}`, (message: IMessage) => {
+        const payload: Mensaje = JSON.parse(message.body);
+        this.messageSubject.next(payload);
       });
-      console.log(' Intento de conexión WebSocket establecido hacia:', this.URL_BACKEND);
-    }
-    return this.socket$.asObservable();
+    };
+
+    this.client.onStompError = (frame) => {
+      console.error('Error STOMP reportado por el Broker: ' + frame.headers['message']);
+      console.error('Detalles: ' + frame.body);
+    };
+
+    this.client.activate();
+    return this.messageSubject.asObservable();
   }
 
-  /**
-   * Envía un mensaje a través del canal de WebSocket
-   * @param mensaje Objeto con la información (en el futuro irá cifrado)
-   */
-  enviarMensaje(mensaje: any): void {
-    if (this.socket$) {
-      this.socket$.next(mensaje);
+  enviarMensaje(salaId: string, mensaje: Mensaje): void {
+    if (this.client && this.client.connected) {
+      this.client.publish({
+        destination: `/app/enviar/${salaId}`,
+        body: JSON.stringify(mensaje)
+      });
     } else {
-      console.error(' No se puede enviar el mensaje: El socket no está conectado.');
+      console.error('No hay conexión activa con el broker STOMP');
     }
   }
 
-  /**
-   * Cierra la conexión de forma segura
-   */
   desconectar(): void {
-    if (this.socket$) {
-      this.socket$.complete();
-      console.log(' Conexión WebSocket cerrada de forma segura.');
+    if (this.client) {
+      this.client.deactivate();
     }
   }
 }

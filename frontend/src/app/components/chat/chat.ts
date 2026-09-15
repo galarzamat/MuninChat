@@ -37,17 +37,15 @@ export class ChatComponent implements OnInit, OnDestroy {
       this.salaId = id;
     }
     // Cuando la pantalla se carga, nos conectamos automáticamente al servidor
-    this.socketSubscription = this.wsService.conectar().subscribe({
-      next: (mensajeRecibido) => {
-        // Esta función se ejecutará CADA VEZ que tu compañero mande un mensaje desde Spring Boot
-        this.listaMensajes.push({
-          texto: mensajeRecibido.texto, // Asumiendo la estructura del objeto
-          esMio: false // Viene del otro usuario
-        });
-      },
-      error: (err) => console.error('Error en la conexión del socket:', err),
-      complete: () => console.log('Conexión del socket finalizada.')
+    this.socketSubscription = this.wsService.conectar(this.salaId).subscribe({
+  next: (mensajeRecibido) => {
+    console.log('Mensaje recibido en el componente:', mensajeRecibido); // 👈 Agregá este log
+    this.listaMensajes.push({
+      texto: mensajeRecibido.texto,
+      esMio: false
     });
+  }
+});
   }
 
   enviarMensajeReal() {
@@ -59,7 +57,7 @@ export class ChatComponent implements OnInit, OnDestroy {
     };
 
     // 1. Enviamos el mensaje al servidor a través del servicio
-    this.wsService.enviarMensaje(payload);
+    this.wsService.enviarMensaje(this.salaId,payload);
 
     // 2. Lo agregamos a nuestra pantalla local
     this.listaMensajes.push({

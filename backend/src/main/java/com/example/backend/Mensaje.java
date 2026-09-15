@@ -1,32 +1,19 @@
-package com.example.backend;
-
-import java.time.LocalDateTime;
+package com.example.backend; // o tu paquete
 
 public class Mensaje {
-
-    private String usuario;
     private String texto;
-    private LocalDateTime fecha;
+    private String remitente;
 
-    // Constructor vacío (necesario para deserializar JSON)
+    // 1. Constructor vacío OBLIGATORIO para Jackson
     public Mensaje() {
     }
 
-    public Mensaje(String usuario, String texto, LocalDateTime fecha) {
-        this.usuario = usuario;
+    public Mensaje(String texto, String remitente) {
         this.texto = texto;
-        this.fecha = fecha;
+        this.remitente = remitente;
     }
 
-    // Getters y setters
-    public String getUsuario() {
-        return usuario;
-    }
-
-    public void setUsuario(String usuario) {
-        this.usuario = usuario;
-    }
-
+    // 2. Getters y Setters OBLIGATORIOS
     public String getTexto() {
         return texto;
     }
@@ -35,11 +22,11 @@ public class Mensaje {
         this.texto = texto;
     }
 
-    public LocalDateTime getFecha() {
-        return fecha;
+    public String getRemitente() {
+        return remitente;
     }
 
-    public void setFecha(LocalDateTime fecha) {
-        this.fecha = fecha;
+    public void setRemitente(String remitente) {
+        this.remitente = remitente;
     }
 }

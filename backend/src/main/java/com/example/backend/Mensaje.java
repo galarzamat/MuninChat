@@ -1,7 +1,6 @@
 package com.example.backend; // o tu paquete
 
 public class Mensaje {
-    private String id;
     private String texto;
     private String remitente;
 
@@ -9,21 +8,12 @@ public class Mensaje {
     public Mensaje() {
     }
 
-    public Mensaje(String id, String texto, String remitente) {
-        this.id = id;
+    public Mensaje(String texto, String remitente) {
         this.texto = texto;
         this.remitente = remitente;
     }
 
     // 2. Getters y Setters OBLIGATORIOS
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
     public String getTexto() {
         return texto;
     }

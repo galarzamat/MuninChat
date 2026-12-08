@@ -5,7 +5,7 @@
   </header>
 
   <div class="messages-area">
-    @for (msg of listaMensajes; track msg) {
+    @for (msg of listaMensajes(); track $index)  {
       <div class="message" [ngClass]="{'outgoing': msg.esMio, 'incoming': !msg.esMio}">
         <span class="sender">{{ msg.esMio ? 'Tú' : 'Remoto' }}:</span>
         <p class="text">{{ msg.texto }}</p>

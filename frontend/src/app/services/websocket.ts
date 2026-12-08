@@ -3,6 +3,7 @@ import { Client, IMessage } from '@stomp/stompjs';
 import { Observable, Subject } from 'rxjs';
 
 export interface Mensaje {
+  id: string;
   remitente: string;
   texto: string;
 }

@@ -3,8 +3,12 @@ import { Client, IMessage } from '@stomp/stompjs';
 import { Observable, Subject } from 'rxjs';
 
 export interface Mensaje {
+  tipo: 'KEY_EXCHANGE' | 'CHAT';
   remitente: string;
-  texto: string;
+  texto?: string;
+  publicKey?: string;
+  iv?: string;
+  esRespuesta?: boolean;
 }
 
 @Injectable({
@@ -16,7 +20,8 @@ export class WebsocketService {
 
   constructor() {}
 
-  conectar(salaId: string): Observable<Mensaje> {
+  // Agregamos el callback opcional onConnected
+  conectar(salaId: string, onConnected?: () => void): Observable<Mensaje> {
     this.client = new Client({
       brokerURL: 'ws://localhost:8080/chat-room',
       reconnectDelay: 5000,
@@ -26,11 +31,16 @@ export class WebsocketService {
     this.client.onConnect = () => {
       console.log('✅ Conectado exitosamente al Broker STOMP');
 
-      // Suscripción al canal dinámico de la sala
+      // 1. Primero suscribimos al canal dinámico de la sala
       this.client.subscribe(`/topic/sala/${salaId}`, (message: IMessage) => {
         const payload: Mensaje = JSON.parse(message.body);
         this.messageSubject.next(payload);
       });
+
+      // 2. Ejecutamos la acción inicial (enviar nuestra llave pública)
+      if (onConnected) {
+        onConnected();
+      }
     };
 
     this.client.onStompError = (frame) => {

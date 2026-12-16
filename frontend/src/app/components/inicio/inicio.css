@@ -1,0 +1,27 @@
+.munin-landing-card {
+  background: linear-gradient(180deg, rgba(23, 33, 45, 0.98), rgba(14, 21, 30, 0.99));
+  border: 1px solid #2d3f54;
+  border-top: 2px solid #028183;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.6);
+}
+
+.btn-blue-cta {
+  background: linear-gradient(180deg, #006ecf, #004c94);
+  color: #eef3f8;
+  border: none;
+}
+
+.btn-blue-cta:hover {
+  background: linear-gradient(180deg, #004c94, #2d3f54);
+}
+
+.btn-create-cta {
+  background-color: #2d3f54;
+  border: 1px solid #52647a;
+  color: #eef3f8;
+}
+
+.btn-create-cta:hover {
+  background-color: #028183;
+  border-color: #52647a;
+}

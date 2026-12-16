@@ -17,7 +17,8 @@ public class ChatController {
             @DestinationVariable("salaId") String salaId, 
             Mensaje mensaje) {
         
-        System.out.println("📩 Mensaje recibido para la sala [" + salaId + "]: " + mensaje.getTexto());
+        int bytesPayload = mensaje.getTexto() != null ? mensaje.getTexto().length() : 0;
+        System.out.println("📩 Sala [" + salaId + "] tipo=" + mensaje.getTipo() + " payload=" + bytesPayload + " chars");
 
         // Enviamos manualmente al topic de la sala específica
         messagingTemplate.convertAndSend("/topic/sala/" + salaId, mensaje);

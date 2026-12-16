@@ -1,26 +1,323 @@
-<div class="chat-container">
-  <header class="chat-header">
-    <h2> MunninChat <span class="sala-id">// Sala: {{ salaId }}</span></h2>
-    <p class="status">Modo: Zero-Knowledge E2EE (Localhost)</p>
-  </header>
+<main class="min-h-dvh w-full flex items-center justify-center sm:p-6">
+  <!-- Contenedor vertical centrado (max-width: 780px, height: 90dvh) -->
+  <div
+    class="munin-chat-shell w-full max-w-[780px] h-[90dvh] min-h-[600px] bg-bg-stone rounded-lg flex flex-col overflow-hidden"
+  >
+    <!-- 1. Header -->
+    <header class="bg-bg-chrome border-b border-border-iron/60 shrink-0">
+      <div class="px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
+        <!-- Izquierda: mini-medallón + MUNIN + runas + tag Sala -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div
+            class="w-10 h-10 rounded-lg overflow-hidden bg-bg-raven border border-border-iron/60 flex items-center justify-center shrink-0"
+          >
+            @if (!logoError) {
+              <img
+                [src]="logoUrl"
+                alt="Emblema de Munin"
+                class="w-full h-full object-cover scale-125"
+                (error)="logoError = true"
+              />
+            } @else {
+              <svg
+                class="w-8 h-8"
+                viewBox="0 0 120 120"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <circle cx="60" cy="60" r="52" stroke="#028183" stroke-width="2" fill="#0b1117" />
+                <path
+                  d="M 34 86 C 34 62, 41 42, 56 35 C 65 31, 75 33, 81 39 L 97 44 C 89 48, 83 51, 76 52 C 71 59, 70 71, 74 86 C 61 92, 47 92, 34 86 Z"
+                  fill="#17212d"
+                  stroke="#028183"
+                  stroke-width="2.2"
+                  stroke-linejoin="round"
+                />
+                <circle cx="68" cy="43" r="3" fill="#eef3f8" />
+              </svg>
+            }
+          </div>
 
-  <div class="messages-area">
-    @for (msg of listaMensajes(); track $index)  {
-      <div class="message" [ngClass]="{'outgoing': msg.esMio, 'incoming': !msg.esMio}">
-        <span class="sender">{{ msg.esMio ? 'Tú' : 'Remoto' }}:</span>
-        <p class="text">{{ msg.texto }}</p>
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
+            <span class="font-display text-headline-md text-text-ivory">MUNIN</span>
+            <span
+              class="hidden sm:inline font-mono text-mono-xs text-text-ash tracking-widest select-none"
+              aria-hidden="true"
+            >
+              ᛗᚢᚾᛁᚾ
+            </span>
+            <span
+              class="inline-flex items-center px-2.5 py-0.5 rounded bg-bg-stone-light border border-border-iron/60 font-mono text-mono-xs text-text-ivory truncate max-w-[180px] sm:max-w-[260px]"
+            >
+              Sala: {{ salaId }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Derecha: Botón ← Salir -->
+        <a
+          routerLink="/"
+          title="Volver al inicio"
+          class="no-underline h-[36px] px-3.5 rounded bg-bg-stone-light border border-border-iron/60 font-body text-label-md text-text-ash hover:text-text-ivory hover:border-border-iron inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors duration-150"
+        >
+          <span>← Salir</span>
+        </a>
+      </div>
+
+      <!-- Banner criptográfico a ancho completo -->
+      @if (canalSeguroListo()) {
+        <div
+          role="status"
+          class="px-4 sm:px-5 py-2 bg-bg-parchment-dark/60 border-t border-border-iron/50 flex flex-wrap items-center justify-between gap-2"
+        >
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-moss-green/70 shrink-0" aria-hidden="true"></span>
+            <span class="font-body text-label-md text-text-ash font-medium">
+              Canal E2EE activo · ECDH P-256 + AES-256-GCM
+            </span>
+          </div>
+
+          <span
+            title="Código de verificación SHA-256"
+            class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-bg-raven border border-border-iron/60 font-mono text-mono-xs text-text-ash tabular-nums"
+          >
+            SHA-256: {{ codigoVerificacion() }}
+          </span>
+        </div>
+      } @else {
+        <div
+          role="status"
+          class="px-4 sm:px-5 py-2 bg-bg-stone-light/30 border-t border-border-iron/50 flex flex-wrap items-center justify-between gap-2"
+        >
+          <div class="flex items-center gap-2">
+            <span
+              class="w-2 h-2 rounded-full bg-amber-light shrink-0 status-dot-pulse"
+              aria-hidden="true"
+            ></span>
+            <span class="font-body text-label-md text-text-ash font-medium">
+              Esperando par para intercambio de llaves...
+            </span>
+          </div>
+        </div>
+      }
+    </header>
+
+    <!-- 2. Área de mensajes con marca de agua rúnica -->
+    <div class="relative flex-1 min-h-0">
+      <!-- Marca de agua rúnica centrada -->
+      <div
+        class="pointer-events-none select-none absolute inset-0 flex items-center justify-center"
+        aria-hidden="true"
+      >
+        <span class="font-mono text-[42px] sm:text-[56px] tracking-widest text-text-ash/[0.04]">
+          ᛗ ᚢ ᚾ ᛁ ᚾ
+        </span>
+      </div>
+
+      <section
+        #messagesContainer
+        aria-label="Mensajes cifrados"
+        class="relative z-10 h-full overflow-y-auto px-4 sm:px-6 py-5 flex flex-col gap-4"
+      >
+        @for (msg of listaMensajes(); track msg.id) {
+          @if (msg.esSistema) {
+            <div class="self-center my-1">
+              <span
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg-chrome border border-border-iron/50 font-mono text-mono-xs text-text-ash text-center"
+              >
+                {{ msg.texto }}
+              </span>
+            </div>
+          } @else {
+            <article
+              class="msg-fade-up max-w-[88%] sm:max-w-[78%] rounded-md border border-border-iron/50 px-3.5 py-2.5 flex flex-col gap-1.5"
+              [ngClass]="
+                msg.esMio
+                  ? 'self-end bg-bg-parchment-dark border-r-[3px] border-r-border-iron'
+                  : 'self-start bg-bg-stone-light/70 border-l-[3px] border-l-gold-deep/70'
+              "
+            >
+              <header class="flex items-center justify-between gap-4">
+                <span
+                  class="font-body text-label-md font-semibold"
+                  [ngClass]="msg.esMio ? 'text-text-ivory' : 'text-text-ash'"
+                >
+                  {{ msg.esMio ? 'Tú' : 'Remoto' }}
+                </span>
+
+                <div class="flex items-center gap-2">
+                  @if (msg.ttlSegundos) {
+                    <span
+                      class="inline-flex items-center px-1.5 py-0.5 rounded-sm bg-gold-odin/20 border border-gold-odin/50 font-mono text-mono-xs text-text-ivory"
+                    >
+                      ⏱ {{ msg.ttlSegundos }}s
+                    </span>
+                  }
+                  @if (msg.hora) {
+                    <time class="font-mono text-mono-xs text-text-ash tabular-nums">
+                      {{ msg.hora }}
+                    </time>
+                  }
+                </div>
+              </header>
+
+              @if (msg.texto) {
+                <p class="font-body text-body-md text-text-ivory text-pretty break-words m-0">
+                  {{ msg.texto }}
+                </p>
+              }
+
+              @if (msg.archivoUrl) {
+                @if (msg.esImagen) {
+                  <div
+                    class="rounded bg-bg-raven border border-border-iron/50 overflow-hidden max-h-[280px] mt-1"
+                  >
+                    <img
+                      [src]="msg.archivoUrl"
+                      [alt]="msg.nombreArchivo || 'Imagen cifrada'"
+                      class="max-w-full max-h-[280px] block object-contain"
+                    />
+                  </div>
+                } @else {
+                  <a
+                    [href]="msg.archivoUrl"
+                    [download]="msg.nombreArchivo"
+                    class="no-underline mt-1 rounded bg-bg-raven border border-border-iron/60 px-3 py-2 flex items-center justify-between gap-3 hover:border-border-iron transition-colors duration-150"
+                  >
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="text-text-ash shrink-0" aria-hidden="true">📎</span>
+                      <div class="min-w-0">
+                        <p class="font-body text-body-sm text-text-ivory font-medium truncate m-0">
+                          {{ msg.nombreArchivo }}
+                        </p>
+                        <p class="font-mono text-mono-xs text-text-ash m-0">
+                          @if (msg.tamanoArchivo) {
+                            {{ msg.tamanoArchivo }} ·
+                          }
+                          Cifrado AES-256-GCM
+                        </p>
+                      </div>
+                    </div>
+                    <span class="font-body text-label-md text-text-ash shrink-0">Descargar</span>
+                  </a>
+                }
+              }
+            </article>
+          }
+        }
+      </section>
+    </div>
+
+    <!-- 3. Indicador de escritura (condicional) -->
+    @if (otroEscribiendo()) {
+      <div
+        class="px-4 sm:px-5 py-2 bg-bg-stone border-t border-border-iron/40 flex items-center gap-2.5 shrink-0"
+      >
+        <div class="flex items-center gap-1" aria-hidden="true">
+          <span class="w-1.5 h-1.5 rounded-full bg-text-ash typing-dot-1"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-text-ash typing-dot-2"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-text-ash typing-dot-3"></span>
+        </div>
+        <span class="font-body text-body-sm italic text-text-ash">
+          Remoto está escribiendo...
+        </span>
       </div>
     }
-  </div>
 
-  <footer class="chat-footer">
-    <input 
-      type="text" 
-      placeholder="Escribe un mensaje seguro..." 
-      class="chat-input"
-      [(ngModel)]="nuevoMensaje"
-      (keyup.enter)="enviarMensajeReal()"
-    />
-    <button class="send-btn" (click)="enviarMensajeReal()">Enviar</button>
-  </footer>
-</div>
+    <!-- Error de archivo inline -->
+    @if (errorArchivo()) {
+      <div
+        role="alert"
+        class="px-4 sm:px-5 py-2 bg-bg-chrome border-t border-crimson-soft/40 font-body text-body-sm text-crimson-soft shrink-0"
+      >
+        {{ errorArchivo() }}
+      </div>
+    }
+
+    <!-- 4. Footer composer -->
+    <footer class="bg-bg-chrome border-t border-border-iron/60 px-3 sm:px-5 py-3 shrink-0">
+      <form
+        id="chat-composer"
+        class="flex items-center gap-2 sm:gap-3"
+        (ngSubmit)="enviarMensajeReal()"
+      >
+        <!-- Toggle modo efímero 15s -->
+        <button
+          type="button"
+          [disabled]="!canalSeguroListo()"
+          (click)="toggleModoEfimero()"
+          title="Activar/desactivar autodestrucción en 15 segundos"
+          class="h-10 px-2.5 rounded border font-mono text-mono-xs whitespace-nowrap inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed"
+          [ngClass]="
+            modoEfimero()
+              ? 'bg-gold-odin/25 border-gold-odin text-text-ivory'
+              : 'bg-bg-stone-light border-border-iron/60 text-text-ash hover:text-text-ivory hover:border-border-iron'
+          "
+        >
+          ⏱ 15s
+        </button>
+
+        <!-- Botón adjuntar archivo (límite 2 MB) -->
+        <input
+          #fileInput
+          type="file"
+          hidden
+          [disabled]="!canalSeguroListo()"
+          (change)="enviarArchivo($event)"
+        />
+        <button
+          type="button"
+          [disabled]="!canalSeguroListo()"
+          (click)="fileInput.click()"
+          aria-label="Adjuntar archivo cifrado (máximo 2 MB)"
+          title="Adjuntar archivo (máx. 2 MB)"
+          class="h-10 w-10 rounded bg-bg-stone-light border border-border-iron/60 text-text-ash hover:text-text-ivory hover:border-border-iron inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <svg
+            class="w-4 h-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"
+            ></path>
+          </svg>
+        </button>
+
+        <!-- Input de mensaje flexible -->
+        <label class="flex-1 min-w-0">
+          <span class="sr-only">Escribí un mensaje cifrado</span>
+          <input
+            type="text"
+            name="nuevoMensaje"
+            [(ngModel)]="nuevoMensaje"
+            [disabled]="!canalSeguroListo()"
+            [placeholder]="
+              canalSeguroListo()
+                ? 'Escribí un mensaje cifrado...'
+                : 'Esperando intercambio de llaves...'
+            "
+            (input)="notificarEscribiendo()"
+            autocomplete="off"
+            class="munin-input h-10 w-full rounded bg-bg-raven border border-border-iron/60 px-3.5 font-body text-body-md text-text-ivory placeholder:text-text-muted transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+          />
+        </label>
+
+        <!-- Botón CTA Enviar -->
+        <button
+          type="submit"
+          [disabled]="!canalSeguroListo()"
+          class="btn-muted-cta h-10 px-4 sm:px-5 rounded border-none font-display text-title-sm font-semibold tracking-wider inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-iron disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <span>Enviar</span>
+        </button>
+      </form>
+    </footer>
+  </div>
+</main>

@@ -1,6 +1,176 @@
-<h1 class="text-4xl font-extrabold text-gray-900 dark:text-dark">{{ title }}</h1>
-<div class="mt-4">
-    <h2 class="text-2xl font-bold text-gray-700 dark:text-light">Ingrese codigo de sala:</h2>
-    <input type="text" [(ngModel)]="CodigoSala" placeholder="Codigo de sala" class="w-full px-4 py-2 border rounded-l-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-dark dark:text-light" />
-    <button type="submit" (click)="goToSala()" class="px-4 py-2 bg-blue-500 text-white rounded-r-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">Entrar</button>
-</div>
+<main class="min-h-dvh w-full flex items-center justify-center p-4 sm:p-6">
+  <section
+    aria-labelledby="munin-brand-title"
+    class="munin-landing-card w-full max-w-[460px] rounded-lg p-6 sm:p-8 flex flex-col items-center text-center gap-5"
+  >
+    <!-- 1. Logo Cuervo Geométrico (96px) -->
+    <div
+      class="relative flex items-center justify-center w-24 h-24 rounded-full overflow-hidden bg-bg-raven border border-border-iron/60"
+    >
+      @if (!logoError) {
+        <img
+          [src]="logoUrl"
+          alt="Emblema de Munin"
+          class="w-full h-full object-cover scale-125"
+          (error)="logoError = true"
+        />
+      } @else {
+        <svg
+          class="w-20 h-20"
+          viewBox="0 0 120 120"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-label="Emblema de Munin"
+        >
+          <circle cx="60" cy="60" r="52" stroke="#028183" stroke-width="1.5" fill="#0b1117" />
+          <path
+            d="M 34 86 C 34 62, 41 42, 56 35 C 65 31, 75 33, 81 39 L 97 44 C 89 48, 83 51, 76 52 C 71 59, 70 71, 74 86 C 61 92, 47 92, 34 86 Z"
+            fill="#17212d"
+            stroke="#028183"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+          <circle cx="68" cy="43" r="2.8" fill="#eef3f8" />
+        </svg>
+      }
+    </div>
+
+    <!-- 2. Runas + Título MUNIN -->
+    <div class="flex flex-col items-center gap-1.5">
+      <span
+        class="font-mono text-mono-sm tracking-widest text-text-ash select-none"
+        aria-hidden="true"
+      >
+        ᛗ ᚢ ᚾ ᛁ ᚾ
+      </span>
+      <h1 id="munin-brand-title" class="font-display text-display-lg text-text-ivory m-0">
+        MUNIN
+      </h1>
+    </div>
+
+    <!-- 3. Divisor geométrico angular -->
+    <div class="w-full flex items-center gap-3 my-0.5" aria-hidden="true">
+      <div class="h-px flex-1 bg-gradient-to-r from-transparent via-border-iron/60 to-border-iron"></div>
+      <span class="text-text-ash text-xs leading-none">◇</span>
+      <div class="h-px flex-1 bg-gradient-to-l from-transparent via-border-iron/60 to-border-iron"></div>
+    </div>
+
+    <!-- 4. Breve descripción Zero-Knowledge -->
+    <p class="font-body text-body-sm text-text-ash max-w-[36ch] text-pretty leading-relaxed m-0">
+      Mensajería cifrada de extremo a extremo con arquitectura Zero-Knowledge. Tus llaves
+      criptográficas nunca salen del navegador.
+    </p>
+
+    <!-- 5. Formulario de acceso a sala -->
+    <form
+      id="join-room-form"
+      class="w-full flex flex-col gap-3.5 text-left mt-1"
+      (ngSubmit)="goToSala()"
+      novalidate
+    >
+      <div class="flex flex-col gap-2">
+        <label for="room-id-input" class="font-body text-label-md text-text-ash">
+          Nombre de la sala
+        </label>
+
+        <input
+          id="room-id-input"
+          type="text"
+          name="roomId"
+          [(ngModel)]="CodigoSala"
+          (input)="errorMensaje = ''"
+          placeholder="ej. bifrost-4821"
+          autocomplete="off"
+          spellcheck="false"
+          [attr.aria-invalid]="errorMensaje ? 'true' : null"
+          aria-describedby="room-id-error"
+          class="munin-input h-10 w-full rounded bg-bg-raven border px-3.5 font-mono text-mono-sm text-text-ivory placeholder:text-text-muted transition-colors duration-150"
+          [ngClass]="errorMensaje ? 'border-crimson-soft' : 'border-border-iron/70'"
+        />
+
+        @if (errorMensaje) {
+          <span id="room-id-error" role="alert" class="font-body text-body-sm text-crimson-soft">
+            {{ errorMensaje }}
+          </span>
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="btn-blue-cta h-10 w-full rounded font-display text-title-sm font-semibold tracking-wider uppercase inline-flex items-center justify-center cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-iron"
+      >
+        <span>Ingresar a la sala</span>
+      </button>
+    </form>
+
+    <!-- Separador sutil entre Ingresar y Crear -->
+    <div class="w-full flex items-center gap-3" aria-hidden="true">
+      <div class="h-px flex-1 bg-border-iron/50"></div>
+      <span class="font-mono text-mono-xs text-text-ash">o</span>
+      <div class="h-px flex-1 bg-border-iron/50"></div>
+    </div>
+
+    <!-- 6. Formulario Crear sala -->
+    <form
+      id="create-room-form"
+      class="w-full flex flex-col gap-3.5 text-left"
+      (ngSubmit)="crearSala()"
+      novalidate
+    >
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <label for="create-room-input" class="font-body text-label-md text-text-ash">
+            Nombre de la nueva sala
+          </label>
+          <button
+            id="suggest-create-btn"
+            type="button"
+            (click)="generarSalaAleatoria()"
+            class="bg-transparent border-none p-0 font-body text-label-md text-text-ash hover:text-text-ivory cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:underline"
+          >
+            Generar código
+          </button>
+        </div>
+
+        <input
+          id="create-room-input"
+          type="text"
+          name="newRoomId"
+          [(ngModel)]="nuevaSalaCodigo"
+          (input)="errorCrearMensaje = ''"
+          placeholder="ej. asgard-7392"
+          autocomplete="off"
+          spellcheck="false"
+          [attr.aria-invalid]="errorCrearMensaje ? 'true' : null"
+          aria-describedby="create-room-error"
+          class="munin-input h-10 w-full rounded bg-bg-raven border px-3.5 font-mono text-mono-sm text-text-ivory placeholder:text-text-muted transition-colors duration-150"
+          [ngClass]="errorCrearMensaje ? 'border-crimson-soft' : 'border-border-iron/70'"
+        />
+
+        @if (errorCrearMensaje) {
+          <span
+            id="create-room-error"
+            role="alert"
+            class="font-body text-body-sm text-crimson-soft"
+          >
+            {{ errorCrearMensaje }}
+          </span>
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="btn-create-cta h-10 w-full rounded font-display text-title-sm font-semibold tracking-wider uppercase inline-flex items-center justify-center cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-iron"
+      >
+        <span>Crear sala</span>
+      </button>
+    </form>
+
+    <!-- 7. Footer monospace -->
+    <footer class="w-full pt-3 border-t border-border-iron/60">
+      <p class="font-mono text-mono-xs text-text-ash tracking-wide m-0">
+        ECDH P-256 · AES-256-GCM · SHA-256 · Zero-Knowledge
+      </p>
+    </footer>
+  </section>
+</main>

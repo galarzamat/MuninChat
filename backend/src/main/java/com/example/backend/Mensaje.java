@@ -1,12 +1,15 @@
 package com.example.backend; // o tu paquete
 
 public class Mensaje {
-    private String tipo;        // "KEY_EXCHANGE" o "CHAT"
+    private String tipo;          // "KEY_EXCHANGE", "CHAT", "TYPING" o "FILE"
     private String remitente;
-    private String texto;       // En CHAT lleva el mensaje cifrado en Base64
-    private String publicKey;   // En KEY_EXCHANGE lleva la llave pública ECDH
-    private String iv;          // En CHAT lleva el vector de inicialización
+    private String texto;         // En CHAT y FILE lleva el contenido cifrado en Base64
+    private String publicKey;     // En KEY_EXCHANGE lleva la llave pública ECDH
+    private String iv;            // En CHAT y FILE lleva el vector de inicialización (12 bytes Base64)
     private boolean esRespuesta;
+    private Integer ttlSegundos;  // Opcional: segundos antes de autodestruir el mensaje (ej. 15)
+    private String nombreArchivo; // En FILE lleva el nombre del archivo o imagen
+    private String tipoMime;      // En FILE lleva el tipo MIME (ej. image/png)
 
     // 1. Constructor vacío OBLIGATORIO para Jackson
     public Mensaje() {
@@ -64,5 +67,29 @@ public class Mensaje {
 
     public void setEsRespuesta(boolean esRespuesta) {
         this.esRespuesta = esRespuesta;
+    }
+
+    public Integer getTtlSegundos() {
+        return ttlSegundos;
+    }
+
+    public void setTtlSegundos(Integer ttlSegundos) {
+        this.ttlSegundos = ttlSegundos;
+    }
+
+    public String getNombreArchivo() {
+        return nombreArchivo;
+    }
+
+    public void setNombreArchivo(String nombreArchivo) {
+        this.nombreArchivo = nombreArchivo;
+    }
+
+    public String getTipoMime() {
+        return tipoMime;
+    }
+
+    public void setTipoMime(String tipoMime) {
+        this.tipoMime = tipoMime;
     }
 }

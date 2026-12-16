@@ -3,12 +3,15 @@ import { Client, IMessage } from '@stomp/stompjs';
 import { Observable, Subject } from 'rxjs';
 
 export interface Mensaje {
-  tipo: 'KEY_EXCHANGE' | 'CHAT';
+  tipo: 'KEY_EXCHANGE' | 'CHAT' | 'TYPING' | 'FILE';
   remitente: string;
   texto?: string;
   publicKey?: string;
   iv?: string;
   esRespuesta?: boolean;
+  ttlSegundos?: number;
+  nombreArchivo?: string;
+  tipoMime?: string;
 }
 
 @Injectable({

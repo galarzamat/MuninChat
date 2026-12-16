@@ -17,10 +17,10 @@ public class ChatController {
             @DestinationVariable("salaId") String salaId, 
             Mensaje mensaje) {
         
-        int bytesPayload = mensaje.getTexto() != null ? mensaje.getTexto().length() : 0;
-        System.out.println("📩 Sala [" + salaId + "] tipo=" + mensaje.getTipo() + " payload=" + bytesPayload + " chars");
+        // Log mínimo: solo metadatos, nunca el contenido (cifrado o no)
+        System.out.println("📩 Mensaje recibido para la sala [" + salaId + "] tipo=" + mensaje.getTipo() + " remitente=" + mensaje.getRemitente());
 
-        // Enviamos manualmente al topic de la sala específica
+        // Repetidor ciego: reenvía el objeto tal cual llegó, sin inspeccionar ni procesar el payload
         messagingTemplate.convertAndSend("/topic/sala/" + salaId, mensaje);
     }
 }
